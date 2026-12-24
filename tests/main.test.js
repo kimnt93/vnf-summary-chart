@@ -4,7 +4,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 
-const { closesOf, drawdownOf, pointsOf, percent } = require(path.join(__dirname, "..", "1.0.0", "main.js"));
+const { closesOf, drawdownOf, pointsOf, percent } = require(path.join(__dirname, "..", "src", "main.js"));
 
 test("closesOf keeps the positive closes of one symbol, oldest first", () => {
   const history = { symbol: ["A", "B", "A", "A", "A"], close: [1, 9, 2, Number.NaN, 0] };

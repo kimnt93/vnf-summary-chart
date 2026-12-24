@@ -25,6 +25,10 @@ ENTRY := $(TYPE)/$(OWNER)/$(NAME)
 CHECKER_REPOSITORY := $(shell sed -n 's/^repository  *//p' checker.txt)
 CHECKER_REVISION := $(shell sed -n 's/^revision  *//p' checker.txt)
 
+# The bridge: the checker of checker.txt reads a version from a folder named after it, and this
+# repository has its code in src/. This is that version: the newest `changelog` note of README.md.
+VERSION := $(shell sed -n '/^changelog:/,/^---/s/^ *"\([0-9][0-9.]*\)":.*/\1/p' README.md | sort -V | tail -n 1)
+
 # The checker at the commit checker.txt names (public repositories, no credential), then the core
 # at its CORE_REVISION and pytest, and jsdom for the mock host.
 install:
@@ -36,11 +40,15 @@ install:
 	$(MAKE) -C $(COMMUNITY) install-js
 
 # This repository's files as git publishes them, in the entry folder of the checker's checkout.
+# The bridge again: the copy, and only the copy, also gets a folder $(VERSION)/ with src.
+# src/ stays beside it, because the tests read ../src/.
 stage:
 	@test -f $(COMMUNITY)/scripts/check_entry.py || { echo "run make install first"; exit 2; }
 	rm -rf $(COMMUNITY)/$(ENTRY)
 	mkdir -p $(COMMUNITY)/$(ENTRY)
 	git ls-files -z --cached --others --exclude-standard | tar --null -T - -cf - | tar -xf - -C $(COMMUNITY)/$(ENTRY)
+	@test -n "$(VERSION)" || { echo "README.md: no version in changelog"; exit 2; }  # bridge
+	cp -R $(COMMUNITY)/$(ENTRY)/src $(COMMUNITY)/$(ENTRY)/$(VERSION)  # bridge
 
 check: stage
 	cd $(COMMUNITY) && $(PYTHON) scripts/check_entry.py --type $(TYPE) --entry $(ENTRY)
