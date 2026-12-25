@@ -1,8 +1,8 @@
 {
   "schema": "vth.plugin.v1",
-  "name": "drawdown-chart",
-  "title": "Drawdown chart",
-  "version": "1.0.1",
+  "name": "vnf-summary-chart",
+  "title": "VN30 futures summary",
+  "version": "2.0.0",
   "entry": "index.html",
   "icon": "chart",
   "host_api": 1,
