@@ -508,7 +508,7 @@ test("barsOf, barOfEvent and upsert: the bars of one symbol, oldest first, one f
   assert.deepEqual(F.upsert(bars, bar("2026-12-24 09:03", 3), 2).map((b) => b.close), [2, 3]);
 });
 
-test("sourcesOf: 1-minute datasets of dnse only; missingOf names the rest", () => {
+test("sourcesOf: 1-minute datasets of dnse, never of another source; missingOf names the rest", () => {
   const sources = F.sourcesOf([
     { id: "daily", source: "dnse", market: "index", interval: "1d", symbols: ["VN30"] },
     { id: "elsewhere", source: "yahoo", market: "index", interval: "1m", symbols: ["VN30"] },
@@ -516,6 +516,15 @@ test("sourcesOf: 1-minute datasets of dnse only; missingOf names the rest", () =
     { id: "second", source: "dnse", market: "futures", interval: "1m", symbols: ["VN30F1M", "VN30F2M"] },
   ]);
   assert.deepEqual(sources, { VN30F1M: { dataset: "first" }, VN30F2M: { dataset: "second" } });
+
+test("sourcesOf: a recipe of two markets is `composite` for vth, and counts after dnse", () => {
+  const recipe = { id: "vn30-basis-1m", source: "composite", market: "multi", interval: "1m", symbols: ["VN30", "VN30F1M", "VN30F2M"] };
+  const of = (dataset) => ({ dataset });
+  assert.deepEqual(F.sourcesOf([recipe]), { VN30: of("vn30-basis-1m"), VN30F1M: of("vn30-basis-1m"), VN30F2M: of("vn30-basis-1m") });
+  const index = { id: "index", source: "dnse", market: "index", interval: "1m", symbols: ["VN30"] };
+  assert.deepEqual(F.sourcesOf([recipe, index]).VN30, of("index"));
+  assert.deepEqual(F.sourcesOf([{ ...recipe, interval: "1d" }, { ...recipe, source: "merge of a, b" }, { ...recipe, source: "" }]), {});
+});
   assert.deepEqual(F.missingOf(sources), ["VN30"]);
   assert.deepEqual(F.missingOf(F.sourcesOf(null)), F.NEEDED);
 });

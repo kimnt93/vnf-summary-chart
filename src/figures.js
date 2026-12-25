@@ -118,14 +118,17 @@ var VnfFigures = (function () {
     return out;
   }
 
-  /** Where each needed symbol is in the 1-minute `dnse` datasets of `vth.market.datasets()`: `{symbol: {dataset}}`. A
-   * symbol no such dataset has is absent. */
+  /** Where each needed symbol is in the 1-minute datasets of `vth.market.datasets()`: `{symbol: {dataset}}`. The source
+   * `dnse` comes first. Then `composite`: vth names a dataset so when its recipe asks for more than one market, as
+   * `equitysi/vn30-basis-1m` does (futures and index), and does not say which. A symbol no such dataset has is absent. */
   function sourcesOf(datasets) {
     const out = {};
-    for (const dataset of Array.isArray(datasets) ? datasets : []) {
-      if (String(dataset.source || "").toLowerCase() !== "dnse" || dataset.interval !== "1m") continue;
-      for (const symbol of dataset.symbols || []) {
-        if (NEEDED.includes(symbol) && !out[symbol]) out[symbol] = { dataset: dataset.id };
+    for (const source of ["dnse", "composite"]) {
+      for (const dataset of Array.isArray(datasets) ? datasets : []) {
+        if (String(dataset.source || "").toLowerCase() !== source || dataset.interval !== "1m") continue;
+        for (const symbol of dataset.symbols || []) {
+          if (NEEDED.includes(symbol) && !out[symbol]) out[symbol] = { dataset: dataset.id };
+        }
       }
     }
     return out;
